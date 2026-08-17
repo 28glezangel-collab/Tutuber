@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TuTube</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0f0f0f;color:#fff}
+button,input,textarea{font:inherit}button{cursor:pointer}.top{height:58px;background:#0b0b0b;display:flex;align-items:center;gap:10px;padding:0 12px;position:sticky;top:0;z-index:10;border-bottom:1px solid #202020}
+.logo{font-size:22px;font-weight:800;color:#fff;letter-spacing:-1px;white-space:nowrap}.logo b{background:#ff0033;padding:3px 7px;border-radius:8px;margin-right:3px}
+.search{flex:1;max-width:650px;display:flex}.search input{width:100%;background:#181818;border:1px solid #333;color:white;padding:12px 16px;border-radius:24px 0 0 24px;outline:none}.search button{border:1px solid #333;background:#242424;color:#fff;padding:0 20px;border-radius:0 24px 24px 0}
+.avatar{width:38px;height:38px;border-radius:50%;background:#ff0033;display:grid;place-items:center;font-weight:bold}
+.layout{display:flex}.side{width:220px;padding:18px 10px;position:fixed;top:58px;bottom:0;overflow:auto;border-right:1px solid #222;background:#0f0f0f}.side button{display:block;width:100%;background:none;border:0;color:#eee;text-align:left;padding:13px 15px;border-radius:10px;margin-bottom:3px}.side button:hover,.side .active{background:#242424}.main{margin-left:220px;padding:20px;width:calc(100% - 220px)}.chips{display:flex;gap:10px;overflow:auto;margin-bottom:22px}.chips button{white-space:nowrap;border:0;background:#272727;color:white;padding:9px 15px;border-radius:20px}.chips .on{background:white;color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px 16px}.card{cursor:pointer}.thumb{height:155px;background:#252525;border-radius:11px;overflow:hidden;position:relative;display:grid;place-items:center}.thumb video,.thumb img{width:100%;height:100%;object-fit:cover}.duration{position:absolute;right:7px;bottom:7px;background:#000c;padding:4px 6px;border-radius:4px;font-size:12px}.meta{display:flex;gap:10px;padding-top:10px}.mini{width:38px;height:38px;border-radius:50%;background:#333;display:grid;place-items:center;font-size:13px}.title{font-weight:700;line-height:1.25}.sub{color:#aaa;font-size:13px;margin-top:6px}.empty{text-align:center;color:#aaa;padding:70px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;padding:18px}.modal.show{display:flex}.box{background:#181818;border:1px solid #333;border-radius:16px;padding:24px;width:min(650px,100%);max-height:90vh;overflow:auto}.box h2{margin-top:0}.box input,.box textarea{width:100%;background:#101010;border:1px solid #444;color:#fff;padding:12px;border-radius:9px;margin:7px 0 15px}.box textarea{min-height:110px;resize:vertical}.primary{background:#ff0033;color:#fff;border:0;padding:11px 17px;border-radius:9px;font-weight:bold}.secondary{background:#303030;color:#fff;border:0;padding:11px 17px;border-radius:9px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.player video{width:100%;max-height:65vh;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:10px}.player video.shortPlayer{aspect-ratio:9/16;max-width:430px;margin:auto;display:block}
+.playerShell{position:relative;width:100%;background:#000;border-radius:10px;overflow:hidden}
+.playerShell video{display:block}
+.fsBtn{position:absolute;right:12px;bottom:12px;background:#000e;color:#fff;border:1px solid #555;border-radius:8px;padding:9px 12px;font-weight:bold;z-index:3}
+@media (orientation:landscape) and (max-height:600px){
+  body.tutubeFullscreen .modal{padding:0}
+  body.tutubeFullscreen .box{width:100vw;max-width:none;height:100vh;max-height:none;border:0;border-radius:0;padding:8px}
+  body.tutubeFullscreen .playerShell{height:100vh;border-radius:0}
+  body.tutubeFullscreen .playerShell video{width:100%;height:100%;max-height:none;object-fit:contain}
+}
+.comments{margin-top:20px}.comment{padding:12px 0;border-bottom:1px solid #333}.profile{display:flex;gap:18px;align-items:center;padding:20px;background:#181818;border-radius:15px;margin-bottom:24px}.bigavatar{width:76px;height:76px;border-radius:50%;background:#ff0033;display:grid;place-items:center;font-size:28px;font-weight:bold}
+@media(max-width:750px){.side{width:70px}.side button{font-size:0;text-align:center}.side button:first-letter{font-size:20px}.main{margin-left:70px;width:calc(100% - 70px);padding:14px}.search{max-width:none}.top{gap:7px}.logo{font-size:19px}.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.thumb{height:120px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><b>▶</b>TuTube</div><span style="font-size:11px;color:#7ee787;border:1px solid #245b32;padding:4px 7px;border-radius:12px">CLOUD</span>
+  <div class="search"><input id="search" placeholder="Buscar en TuTube"><button onclick="render()">🔍</button></div>
+  <button class="secondary" onclick="openUpload()">＋ Subir</button>
+  <div class="avatar" id="topAvatar" onclick="openLogin()" title="Mi cuenta">T</div>
+</header>
+<div class="layout">
+<nav class="side">
+<button class="active" onclick="home()">🏠 Inicio</button>
+<button onclick="showShorts()">📱 Shorts</button>
+<button onclick="showSubscriptions()">📺 Suscripciones</button>
+<button onclick="showLiked()">❤️ Me gusta</button>
+<hr style="border-color:#292929">
+<button onclick="openLogin()">👤 Mi cuenta</button>
+<button onclick="openUpload()">⬆️ Subir vídeo</button>
+<button onclick="showAbout()">ℹ️ Acerca de</button>
+</nav>
+<main class="main">
+<div class="chips"><button class="on" onclick="home()">Todos</button><button onclick="filterCat('Gaming')">Gaming</button><button onclick="filterCat('Música')">Música</button><button onclick="filterCat('Tecnología')">Tecnología</button><button onclick="filterCat('Comedia')">Comedia</button><button onclick="filterCat('Noticias')">Noticias</button></div>
+<div id="content"></div>
+</main>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+const API='';
+let data={user:{name:'TuTube User',email:'',logged:false,subscriptions:[],avatar:'',bio:''},videos:[]};
+let currentList=[];
+
+async function api(path, options={}){
+  const r=await fetch(API+path, options);
+  if(!r.ok){
+    let msg='Error del servidor';
+    try{msg=(await r.json()).error||msg}catch(e){}
+    throw new Error(msg);
+  }
+  return r.status===204?null:r.json();
+}
+async function loadCloud(){
+  try{
+    const state=await api('/api/state');
+    data.user=state.user||data.user;
+    data.videos=state.videos||[];
+    document.getElementById('topAvatar').textContent=(data.user.name||'T')[0].toUpperCase();
+    render();
+  }catch(e){
+    document.getElementById('content').innerHTML=`<div class="empty">No se pudo conectar con TuTube.<br><small>${esc(e.message)}</small></div>`;
+  }
+}
+function save(){ /* Los datos se guardan en Cloudflare, no en localStorage. */ }
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+function thumb(v){
+  let inner=v.url?`<video src="${v.url}" muted preload="metadata"></video>`:`<div style="font-size:42px">${v.short?'📱':'▶️'}</div>`;
+  return `<div style="width:100%;height:100%;display:grid;place-items:center;${v.short?'background:#171717':''}">${inner}</div>`;
+}
+function card(v){return `<article class="card homeCard ${v.short?'shortCard':''}" onclick="watch(${v.id})"><div class="thumb">${thumb(v)}<span class="duration">${v.short?'SHORT':'16:9'}</span></div><div class="meta"><div class="mini">${esc(v.channel[0])}</div><div><div class="title">${esc(v.title)}</div><div class="sub">${esc(v.channel)} · ${fmt(v.views)} vistas · ${fmt(v.likes)} likes</div></div></div></article>`}
+function fmt(n){return n>=1000000?(n/1e6).toFixed(1)+' M':n>=1000?(n/1000).toFixed(1)+' K':n}
+function render(list=data.videos){let q=document.getElementById('search').value.toLowerCase(); currentList=list.filter(v=>(v.title+' '+v.channel+' '+v.desc).toLowerCase().includes(q));document.getElementById('content').innerHTML=currentList.length?`<div class="grid">${currentList.map(card).join('')}</div>`:`<div class="empty">No encontramos vídeos.</div>`}
+function home(){render()}
+function filterCat(c){render(data.videos.filter(v=>v.cat===c))}
+function showShorts(){render(data.videos.filter(v=>v.short))}
+function showSubscriptions(){let ss=data.user.subscriptions||[];render(data.videos.filter(v=>ss.includes(v.channel)))}
+function showLiked(){render(data.videos.filter(v=>v.liked))}
+function watch(id){
+  let v=data.videos.find(x=>x.id===id);if(!v)return;
+  v.views++;save();
+  let related=data.videos.filter(x=>x.id!==v.id).sort(()=>Math.random()-.5).slice(0,5);
+  document.getElementById('modalBox').innerHTML=`
+  <div class="mobileWatch">
+    <div class="watchTopBar"><button class="homeBack" onclick="goHomeFromWatch()">← Inicio</button></div>
+    <div class="watchPlayer" id="playerShell">
+      ${v.url
+        ? `<video id="mainVideo" src="${v.url}" class="${v.short?'shortPlayer':''}" controls autoplay playsinline></video><button class="fsBtn" id="fsBtn" onclick="toggleTutubeFullscreen(${v.short?'true':'false'})">⛶</button>`
+        : `<div class="placeholder">${v.short?'📱':'▶️'}</div>`}
+    </div>
+    <div class="watchBody">
+      <button class="homeWatchBtn" onclick="goHome()">⌂ Inicio</button>
+      <div class="watchTitle">${esc(v.title)}</div>
+      <div class="watchMeta">${esc(v.channel)} · ${fmt(v.views)} visualizaciones</div>
+      <div class="channelRow">
+        <div class="channelAvatar">${esc(v.channel[0]||'T')}</div>
+        <div class="channelInfo"><div class="channelName">${esc(v.channel)}</div><div class="channelSubs">${fmt(v.subs||0)} suscriptores</div></div>
+        ${v.channel!==data.user.name
+          ? `<button class="subBtn" onclick="subscribe('${esc(v.channel)}')">Suscribirse</button>`
+          : `<button class="subBtn" onclick="openChannel()">Mi canal</button>`}
+      </div>
+      <div class="actionRow">
+        <button class="actionPill" onclick="like(${v.id})">❤️ ${fmt(v.likes)}</button>
+        <button class="actionPill">👎</button>
+        <button class="actionPill" onclick="shareVid(${v.id})">↗ Compartir</button>
+        <button class="actionPill">⋯</button>
+      </div>
+      <div class="commentPreview">
+        <div class="commentHead"><span>Comentarios</span><span>${v.comments.length}</span></div>
+        ${v.comments.length?`<div class="commentText">👤 ${esc(v.comments[0].user_name||'Usuario')}<br>${esc(v.comments[0].text||v.comments[0])}</div>`:`<div class="commentText">Sé el primero en comentar.</div>`}
+      </div>
+      <div class="comments">
+        <h3>Comentarios</h3>
+        <input id="commentInput" placeholder="Añade un comentario">
+        <button class="primary" onclick="comment(${v.id})">Comentar</button>
+        <div id="commentList">${v.comments.map(c=>`<div class="comment">👤 <b>${esc(c.user_name||'Usuario')}</b><br>${esc(c.text||c)}</div>`).join('')}</div>
+      </div>
+      <div class="relatedTitle">Más vídeos</div>
+      <div class="relatedGrid">
+        ${related.map(x=>`
+          <article class="relatedCard" onclick="watch(${x.id})">
+            <div class="relatedThumb">${x.url?`<video src="${x.url}" muted></video>`:`<div class="rplay">${x.short?'📱':'▶️'}</div>`}<span class="duration">${x.short?'SHORT':'16:9'}</span></div>
+            <div class="relatedInfo"><div class="relatedTitleText">${esc(x.title)}</div><div class="relatedSub">${esc(x.channel)}<br>${fmt(x.views)} visualizaciones</div></div>
+          </article>`).join('')}
+      </div>
+    </div>
+  </div>`;
+  openModal();
+  try{
+    if(!history.state || history.state.tutube!=='watch') history.pushState({tutube:'watch',id},'',location.href.split('#')[0]+'#watch='+id);
+    else history.replaceState({tutube:'watch',id},'',location.href.split('#')[0]+'#watch='+id);
+  }catch(e){}
+}async function like(id){
+  try{
+    const r=await api('/api/videos/'+id+'/like',{method:'POST'});
+    const v=data.videos.find(x=>x.id===id); if(v){v.likes=r.likes;v.liked=r.liked}
+    watchNoView(id);
+  }catch(e){alert(e.message)}
+}
+function watchNoView(id){
+  const v=data.videos.find(x=>x.id===id);
+  const btn=document.querySelector('.actionPill');
+  if(btn&&v)btn.textContent='❤️ '+fmt(v.likes);
+}
+async function comment(id){
+  const input=document.getElementById('commentInput');
+  if(!input.value.trim())return;
+  try{
+    const r=await api('/api/videos/'+id+'/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:input.value.trim()})});
+    const v=data.videos.find(x=>x.id===id); if(v)v.comments=r.comments;
+    input.value='';
+    if(v)document.getElementById('commentList').innerHTML=v.comments.map(c=>`<div class="comment">👤 <b>${esc(c.user_name||'Usuario')}</b><br>${esc(c.text||c)}</div>`).join('');
+  }catch(e){alert(e.message)}
+}
+async function subscribe(ch){
+  try{
+    const r=await api('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:ch})});
+    alert(r.subscribed?'Te has suscrito a '+ch+' 🎉':'Te has dado de baja de '+ch+'.');
+    await loadCloud();
+    if(document.getElementById('modal').classList.contains('show'))watchNoView(0);
+  }catch(e){alert(e.message)}
+}
+function shareVid(id){navigator.clipboard?.writeText(location.href+'#video='+id);alert('¡Enlace copiado para compartir!')}
+function openModal(){document.getElementById('modal').classList.add('show')}
+function hideModal(){document.getElementById('modal').classList.remove('show')}
+function closeModal(){
+  if(history.state && history.state.tutube==='watch'){try{history.back();return}catch(e){}}
+  hideModal();
+}
+function goHome(){
+  if(history.state && history.state.tutube==='watch'){try{history.back();return}catch(e){}}
+  hideModal();render();
+}
+window.addEventListener('popstate',()=>{
+  watchHistoryOpen=false;
+  hideModal();
+  render();
+});
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal()}
+function openLogin(){
+  if(data.user.logged){
+    document.getElementById('modalBox').innerHTML=`
+      <h2>👤 Tu cuenta de TuTube</h2>
+      <div class="profile" style="margin-bottom:18px">
+        <div class="bigavatar" id="accountAvatar">${data.user.avatar?`<img src="${esc(data.user.avatar)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc((data.user.name||'T')[0].toUpperCase())}</div>
+        <div><b style="font-size:20px">${esc(data.user.name)}</b><div class="sub">${esc(data.user.email||'Sin correo')}</div></div>
+      </div>
+      <label>Nombre de usuario</label>
+      <input id="editName" value="${esc(data.user.name)}" maxlength="40">
+      <label>Correo de Google</label>
+      <input id="editEmail" type="email" value="${esc(data.user.email||'')}" placeholder="tu-correo@gmail.com">
+      <label>Descripción del canal</label>
+      <textarea id="editBio" maxlength="300" placeholder="Describe tu canal...">${esc(data.user.bio||'')}</textarea>
+      <label>URL de foto de perfil</label>
+      <input id="editAvatar" value="${esc(data.user.avatar||'')}" placeholder="https://.../foto.jpg">
+      <p class="sub">Esta edición usa cuentas TuTube compartidas en Cloudflare. La autenticación con Google real se puede añadir después con OAuth.</p>
+      <div class="actions">
+        <button class="primary" onclick="saveAccount()">💾 Guardar cambios</button>
+        <button class="secondary" onclick="openChannel()">👤 Ver mi canal</button>
+        <button class="secondary" onclick="logout()">🚪 Cerrar sesión</button>
+        <button class="secondary" onclick="closeModal()">Cerrar</button>
+      </div>`;
+  }else{
+    document.getElementById('modalBox').innerHTML=`
+      <h2>👤 Crear cuenta / Entrar</h2>
+      <p class="sub">Crea tu perfil de TuTube en este dispositivo.</p>
+      <label>Nombre de usuario</label>
+      <input id="name" placeholder="Ej. AngelGamer" maxlength="40">
+      <label>Correo de Google</label>
+      <input id="email" type="email" placeholder="tu-correo@gmail.com">
+      <label>Descripción del canal</label>
+      <textarea id="newBio" maxlength="300" placeholder="Describe tu canal..."></textarea>
+      <button class="primary" onclick="login()">Entrar / Crear cuenta</button>
+      <button class="secondary" onclick="closeModal()">Cancelar</button>
+      <p class="sub" style="margin-top:18px">La cuenta se crea en el servidor de TuTube. Para producción añadiremos inicio de sesión con Google.</p>`;
+  }
+  openModal();
+}
+async function saveAccount(){
+  const n=document.getElementById('editName').value.trim();
+  if(!n){alert('Escribe un nombre de usuario.');return}
+  try{
+    const r=await api('/api/me',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      name:n,email:document.getElementById('editEmail').value.trim(),
+      bio:document.getElementById('editBio').value.trim(),
+      avatar:document.getElementById('editAvatar').value.trim()
+    })});
+    data.user=r.user;document.getElementById('topAvatar').textContent=n[0].toUpperCase();
+    closeModal();await loadCloud();alert('Perfil actualizado ✅');
+  }catch(e){alert(e.message)}
+}
+function logout(){
+  // El backend identifica al dispositivo mediante cookie; aquí solo volvemos al estado público.
+  data.user={name:'TuTube User',email:'',logged:false,subscriptions:[],avatar:'',bio:''};
+  closeModal();loadCloud();
+}
+function openChannel(){
+  let mine=data.videos.filter(v=>v.channel===data.user.name);
+  document.getElementById('modalBox').innerHTML=`
+    <div class="profile">
+      <div class="bigavatar">${data.user.avatar?`<img src="${esc(data.user.avatar)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc((data.user.name||'T')[0].toUpperCase())}</div>
+      <div><h2 style="margin:0">${esc(data.user.name)}</h2><div class="sub">${esc(data.user.bio||'Sin descripción')}</div><div class="sub">${mine.length} vídeos · ${data.user.subscriptions?.length||0} suscripciones</div></div>
+    </div>
+    <h3>Mis vídeos</h3>
+    ${mine.length?`<div class="grid">${mine.map(card).join('')}</div>`:`<div class="empty">Todavía no has subido vídeos.</div>`}
+    <div class="actions"><button class="primary" onclick="openUpload()">⬆️ Subir vídeo</button><button class="secondary" onclick="openLogin()">⚙️ Editar perfil</button><button class="secondary" onclick="closeModal()">Cerrar</button></div>`;
+}
+function openUpload(){document.getElementById('modalBox').innerHTML=`<h2>⬆️ Subir a TuTube</h2><label>Título</label><input id="upTitle" placeholder="Título del vídeo"><label>Descripción</label><textarea id="upDesc" placeholder="Cuéntale a la gente de qué trata"></textarea><label>Categoría</label><input id="upCat" placeholder="Gaming, Música, Tecnología..."><label>Tipo</label><select id="upShort" style="width:100%;padding:12px;background:#101010;color:#fff;border:1px solid #444;border-radius:9px;margin:7px 0 15px"><option value="0">Vídeo largo</option><option value="1">Short</option></select><label>Archivo de vídeo</label><input id="upFile" type="file" accept="video/*"><button class="primary" onclick="upload()">Publicar</button> <button class="secondary" onclick="closeModal()">Cancelar</button>`;openModal()}
+async function upload(){
+  const file=document.getElementById('upFile').files[0];
+  if(!file){alert('Selecciona un vídeo.');return}
+  if(file.size>100*1024*1024){
+    alert('Esta versión de Cloudflare acepta vídeos de hasta 100 MB por subida directa. Para vídeos mayores usaremos subida multipart/presigned.');
+    return;
+  }
+  const fd=new FormData();
+  fd.append('file',file);
+  fd.append('title',document.getElementById('upTitle').value.trim()||'Vídeo sin título');
+  fd.append('desc',document.getElementById('upDesc').value);
+  fd.append('cat',document.getElementById('upCat').value||'Otros');
+  fd.append('short',document.getElementById('upShort').value==='1'?'1':'0');
+  try{
+    const btn=document.querySelector('#modalBox .primary'); if(btn){btn.disabled=true;btn.textContent='Subiendo…'}
+    await api('/api/videos',{method:'POST',body:fd});
+    hideModal();await loadCloud();alert('¡Vídeo publicado para todos los usuarios! 🌎');
+  }catch(e){alert(e.message);if(btn){btn.disabled=false;btn.textContent='Publicar'}}
+}
+function showAbout(){document.getElementById('modalBox').innerHTML=`<h2>TuTube</h2><p>Una plataforma de vídeos creada como proyecto HTML.</p><p>Incluye reproducción, Shorts, subida de vídeos, likes, comentarios, búsqueda, canales y compartir.</p><p class="sub">Versión Cloudflare: datos compartidos entre los dispositivos que entren a tu TuTube.</p><button class="secondary" onclick="loadCloud()">🔄 Recargar datos</button> <button class="primary" onclick="closeModal()">Listo</button>`;openModal()}
+document.getElementById('search').addEventListener('input',()=>render());
+if(data.user.logged)document.getElementById('topAvatar').textContent=data.user.name[0].toUpperCase();
+loadCloud();
+</script>
+<nav class="bottomNav">
+  <button onclick="goHome()">⌂<span>Inicio</span></button>
+  <button onclick="showShorts()">▶<span>Shorts</span></button>
+  <button onclick="openUpload()">＋<span>Crear</span></button>
+  <button onclick="showSubscriptions()">▣<span>Suscripciones</span></button>
+  <button onclick="openLogin()">●<span>Tú</span></button>
+</nav>
+</body>
+</html>
+<style>
+.watchTopBar{height:48px;display:flex;align-items:center;padding:0 12px;background:#0b0b0b;border-bottom:1px solid #1f1f1f;position:sticky;top:0;z-index:4}.homeBack{background:transparent;border:0;color:#fff;font-size:16px;font-weight:700;padding:8px 4px}.mobileWatch{background:#0b0b0b;margin:-20px -20px 0;padding-bottom:30px}
+.mobileWatch .watchPlayer{width:100%;background:#000;position:relative}
+.mobileWatch .watchPlayer video{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#000}
+.mobileWatch .watchPlayer .placeholder{aspect-ratio:16/9;display:grid;place-items:center;font-size:62px;background:linear-gradient(135deg,#202020,#090909)}
+.watchBody{padding:12px 14px}.homeWatchBtn{background:#242424;color:#fff;border:0;border-radius:18px;padding:8px 13px;font-weight:700;margin:0 0 12px;cursor:pointer}
+.watchTitle{font-size:20px;font-weight:800;line-height:1.25;margin:3px 0 10px}
+.watchMeta{color:#aaa;font-size:13px;margin-bottom:12px}
+.channelRow{display:flex;align-items:center;gap:10px;padding:7px 0 13px}
+.channelAvatar{width:42px;height:42px;border-radius:50%;background:#333;display:grid;place-items:center;font-weight:800}
+.channelInfo{flex:1}.channelName{font-weight:700}.channelSubs{font-size:12px;color:#aaa;margin-top:3px}
+.subBtn{background:#fff;color:#111;border:0;border-radius:22px;padding:10px 17px;font-weight:700}
+.actionRow{display:flex;gap:9px;overflow:auto;padding:5px 0 12px}
+.actionPill{border:0;background:#252525;color:#fff;border-radius:20px;padding:9px 14px;white-space:nowrap}
+.commentPreview{background:#181818;border-radius:12px;padding:12px;margin:7px 0 18px}
+.commentHead{display:flex;justify-content:space-between;font-weight:700;margin-bottom:9px}
+.commentText{color:#ddd;font-size:14px;line-height:1.35}
+.relatedTitle{font-size:18px;font-weight:800;margin:15px 0 10px}
+.relatedGrid{display:block}
+.relatedCard{display:grid;grid-template-columns:168px 1fr;gap:10px;margin:0 0 14px;cursor:pointer}
+.relatedThumb{width:168px;height:95px;border-radius:8px;overflow:hidden;background:#252525;position:relative;display:grid;place-items:center}
+.relatedThumb video{width:100%;height:100%;object-fit:cover}
+.relatedThumb .rplay{font-size:32px}.relatedInfo{min-width:0}.relatedTitleText{font-size:15px;font-weight:700;line-height:1.25}.relatedSub{color:#aaa;font-size:12px;margin-top:7px;line-height:1.35}
+.homeCard .thumb{aspect-ratio:16/9;height:auto}
+.homeCard.shortCard .thumb{aspect-ratio:9/16;max-height:270px}
+.homeCard.shortCard{max-width:260px}
+.bottomNav{display:none}
+@media(max-width:750px){
+  .top{position:sticky;top:0}
+  .search{max-width:none}
+  .search input{min-width:0;padding:10px 12px}
+  .search button{padding:0 12px}
+  .side{display:none}
+  .main{margin-left:0;width:100%;padding:0}
+  .chips{padding:10px 12px;margin:0;border-bottom:1px solid #222}
+  .grid{padding:10px 12px;grid-template-columns:1fr;gap:22px}
+  .card{width:100%}
+  .homeCard .thumb{width:100%;aspect-ratio:16/9}
+  .homeCard.shortCard{max-width:none}
+  .homeCard.shortCard .thumb{aspect-ratio:9/16;max-height:520px}
+  .bottomNav{display:flex;position:fixed;left:0;right:0;bottom:0;height:58px;background:#0b0b0b;border-top:1px solid #282828;z-index:20;justify-content:space-around;align-items:center}
+  .bottomNav button{background:none;border:0;color:#eee;font-size:11px;display:flex;flex-direction:column;gap:3px;align-items:center}
+  .mobileWatch{margin:0;padding-bottom:65px}
+  .modal{padding:0;align-items:flex-start}
+  .modal .box{width:100%;height:100%;max-height:100%;border:0;border-radius:0;padding:0;overflow:auto}
+  .mobileWatch .watchBody{padding:12px 14px 80px}
+  .relatedCard{grid-template-columns:42% 58%}
+  .relatedThumb{width:100%;height:auto;aspect-ratio:16/9}
+}
+</style>
